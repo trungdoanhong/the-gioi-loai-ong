@@ -14,7 +14,8 @@ import { Stage } from './stage.js';
 import { makeLearn, $, el, ico, pic } from './learn.js';
 import * as store from './store.js';
 
-await ready;
+const step = p => $('#load').style.setProperty('--p', p + '%'); step(25);
+await ready; step(50); await new Promise(ok => setTimeout(ok));
 const saved = store.load();
 const state = { lang: saved.lang || 'both', sound: saved.sound !== false, seen: saved.seen || {}, seeds: saved.seeds || 0, colony: saved.colony || {}, savedAt: saved.savedAt || 0 };
 A.sound.on = state.sound;
@@ -297,7 +298,7 @@ for (const b of $('#lang').children) b.onclick = () => { A.unlock(); A.sfx.tap()
 function soundBtn() { $('#sound').innerHTML = ico(state.sound ? 'ear' : 'mute'); $('#sound').setAttribute('aria-label', state.sound ? 'Tắt tiếng' : 'Bật tiếng'); }
 $('#sound').onclick = () => { state.sound = !state.sound; A.setSound(state.sound); soundBtn(); persist(); };
 for (const b of $('#nav').children) { const p = b.dataset.p; if (p) b.prepend(pic(p)); b.onclick = () => { A.unlock(); A.sfx.tap(); go(b.dataset.m); }; }
-pwa($('#report')); const dlg = $('#parents'); $('#adult').onclick = () => { report(); gfxUI(); dlg.showModal(); };
+const keep = pwa($('#report')); const dlg = $('#parents'); $('#adult').onclick = () => { report(); gfxUI(); dlg.showModal(); };
 function gfxUI() { const m = gfx.m || 'auto'; for (const b of $('#gfx').children) { const on = b.dataset.g === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } $('#gfxnote').textContent = m === 'auto' ? `App tự chọn mức hình theo sức máy, hiện ở mức ${5 - q} trên 4. Nếu vẫn thấy giật, hãy chọn Nhẹ nhất.` : m === 'best' ? 'Hình nét nhất, hợp với máy mạnh. Nếu thấy giật, hãy chọn Tự động.' : 'Hình mờ hơn và không có bóng đổ, đổi lại chạy mượt trên máy yếu.'; }
 for (const b of $('#gfx').children) b.onclick = () => { A.sfx.tap(); gfx.m = b.dataset.g; Object.assign(gov, { n: 0, sum: 0, slow: 0, skip: 60, ref: null, off: false, good: 0, probe: -1 }); setQ(gfx.m === 'best' ? 0 : gfx.m === 'fast' ? 4 : Math.max(1, gfx.q ?? 1), true); gfxUI(); }; $('#close').onclick = () => dlg.close(); dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
 function report() {
@@ -334,13 +335,13 @@ new MutationObserver(() => { if (['letters', 'blend', 'tone', 'story', 'song'].i
 
 // ---------- Mở app ----------
 if (location.hash !== '#test') renderer.setAnimationLoop(null);
-lights(); await Promise.all([compile(world, cam), ready2]); if (!thumbs.sunflower) await shots([...foodShots(), ...foeShots()]); lang(state.lang); tray(); soundBtn(); castes(); $('#seedn').textContent = state.seeds; $('#count').textContent = colony.ants.length;
+step(75); lights(); await Promise.all([compile(world, cam), ready2]); step(90); if (!thumbs.sunflower) await shots([...foodShots(), ...foeShots()]); lang(state.lang); tray(); soundBtn(); castes(); $('#seedn').textContent = state.seeds; $('#count').textContent = colony.ants.length;
 for (const [k, i] of [['#tidy', 'broom'], ['#scent', 'scent'], ['#enemy', 'hornet'], ['#adult', 'people'], ['#close', 'x']]) $(k).innerHTML = ico(i); $('#unfollow').prepend(el('i', '', ico('back')));
 $('#nav').hidden = $('#tray').hidden = $('#tools').hidden = true; mode = 'feed'; rig.gyaw = .3; resize(); rig.box = { x: 0, y: 0, w: W0, h: H0 }; Object.assign(rig, { x: 0, y: 11, z: -6, d: 100, yaw: -.35, pitch: .3 }); 
 for (let i = 0; i < 260; i++) colony.step(.05); addEventListener('resize', resize);
 shadowDue = true; tick(0);
-requestAnimationFrame(frame); if (location.hash !== '#khay') setTimeout(warm, 300);
+requestAnimationFrame(frame); if (location.hash !== '#khay') setTimeout(warm, 1500);
 const btn = $('#play'), open = () => { if (started) return; A.unlock(); started = true; document.body.classList.add('in'); $('#start').remove(); $('#nav').hidden = false; app.told.feed = 1; go('feed'); const w = app.langs(); A.say(w.flatMap(l => [`${l}_say_welcome`, 150]).concat(w.flatMap(l => [`${l}_say_feed`, 150]))); hint = 14; };
-A.loadVoices(p => { $('#load').style.setProperty('--p', Math.round(p * 100) + '%'); }).catch(() => { $('#load').textContent = 'Chưa tải được giọng đọc. App vẫn chạy, nhưng không có tiếng cô giáo. Tải lại trang để thử lần nữa.'; return 'quiet'; }).then(q => { btn.disabled = false; btn.onclick = open; if (q !== 'quiet') $('#load').hidden = true; });
+A.loadVoices(app.langs().flatMap(l => [`${l}_say_welcome`, `${l}_say_feed`])).then(() => { $('#load').hidden = true; }, () => { $('#load').textContent = 'Chưa tải được giọng đọc. App vẫn chạy, nhưng không có tiếng cô giáo. Tải lại trang để thử lần nữa.'; }).then(() => { btn.disabled = false; btn.onclick = open; for (const k of [1, 2]) new Image().src = `img/words-${k}.webp`; keep(); }); // hai tờ tranh của các nút màn chơi
 store.connect(state.savedAt, v => { Object.assign(state, { seen: v.seen || {}, seeds: v.seeds || 0 }); $('#seedn').textContent = state.seeds; if (!started && v.colony?.ants) { while (colony.ants.length < Math.min(60, v.colony.ants)) colony.spawn('worker'); if (v.colony.honey) colony.honey = v.colony.honey; if (v.colony.pollens?.length) colony.pollens = v.colony.pollens.slice(); colony.drawStores(); colony.born = v.colony.born || 0; $('#count').textContent = colony.ants.length; } });
 window.__app = { sheet, colony, go, tick, rig, learn, stage, state, A, tapAt, choose, set follow(a) { follow = a; $('#follow').hidden = false; }, setKind, hold: () => hold, cam, gl: renderer, world, lab, gov, setQ, watch, gfx, q: () => q };

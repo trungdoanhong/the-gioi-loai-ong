@@ -19,10 +19,11 @@ function draw() {
   else add(steps());
   add(`<p id="offline" role="status">${ready ? 'Đã tải đủ. App chạy được cả khi không có mạng.' : failed ? 'Chưa tải đủ để chạy khi không có mạng. Hãy mở lại app lúc có mạng.' : total ? `Đang tải để chạy không cần mạng: ${Math.round(100 * done / total)}%. Cứ để app mở.` : 'Lần đầu mở cần có mạng để tải khoảng 18 MB.'}</p>`);
 }
+/** Trả về hàm bắt đầu cất app vào máy. Gọi khi đã vào chơi được, để việc tải nền không giành mạng với màn mở đầu. */
 export function pwa(place) {
-  if (!own || !('serviceWorker' in navigator)) return; box = document.createElement('div'); box.id = 'pwa'; place.before(box); draw();
+  if (!own || !('serviceWorker' in navigator)) return () => 0; box = document.createElement('div'); box.id = 'pwa'; place.before(box); draw();
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; draw(); }); addEventListener('appinstalled', () => { ask = null; draw(); });
   navigator.serviceWorker.addEventListener('message', e => { const m = e.data || {}; if (m.t === 'got') { done = m.n; total = m.of; failed = false; } else if (m.t === 'fail') failed = !ready; draw(); });
   const go = async () => { try { const r = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }); if (r.active) ready = true; draw(); navigator.serviceWorker.ready.then(() => { ready = true; draw(); }); navigator.storage?.persist?.().catch(() => 0); } catch { failed = true; draw(); } };
-  document.readyState === 'complete' ? go() : addEventListener('load', go);
+  return () => setTimeout(go, 2500);
 }

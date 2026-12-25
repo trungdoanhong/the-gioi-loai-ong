@@ -2,7 +2,7 @@
 import * as THREE from '../lib/three.module.min.js';
 const T = {};
 const load = n => new Promise(ok => { const i = new Image(); i.onload = () => ok(T[n] = i); i.onerror = () => { const c = document.createElement('canvas'); c.width = c.height = 4; const g = c.getContext('2d'); g.fillStyle = '#c9b190'; g.fillRect(0, 0, 4, 4); ok(T[n] = c); }; i.src = `tex/${n}.webp`; });
-export const ready = Promise.all(['top', 'wall', 'wood', 'garden', 'round', 'swatch'].map(load));
+export const ready = Promise.all(['top', 'wood', 'garden', 'round', 'swatch'].map(load));
 const made = {}, all = [], bumpy = new Set(); let aniso = 4, bumpOn = true;
 /** Ảnh nguyên (cell bỏ trống) hoặc một ô trong bảng 3x3. */
 export function tex(n, cell) {
