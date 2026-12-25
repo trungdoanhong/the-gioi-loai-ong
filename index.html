@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Thế giới loài ong</title>
+<meta name="claude:search" content="Vườn ong 3D cho bé 5 tuổi, chạy trên trình duyệt. Bé trồng hoa xem ong hút mật, lấy phấn, nhảy múa chỉ đường, nhìn vào trong tổ, xoay ong phóng to, rồi học chữ cái, nối vần, thanh điệu, tập đọc và hát bằng tiếng Việt và tiếng Anh. A 3D beehive and garden game that teaches Vietnamese and English letters, phonics, reading and songs.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#e0920c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Loài ong">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body data-mode="feed">
+<canvas id="gl" aria-label="Vườn ong 3D"></canvas>
+<div id="pins"></div><div id="tiles"></div>
+<header id="bar">
+  <div id="lang" class="seg" role="group" aria-label="Ngôn ngữ"><button type="button" data-l="vi">Việt</button><button type="button" data-l="en">English</button><button type="button" data-l="both">Cả hai</button></div>
+  <button type="button" id="tag" hidden></button>
+  <div id="stats"><span id="ants" title="Số ong trong đàn"><i class="pic mini-ant"></i><b id="count"></b></span><span id="seeds" title="Giọt mật bé tặng ong khi học"><i></i><b id="seedn"></b></span><button type="button" id="sound" class="round"></button><button type="button" id="adult" class="round" aria-label="Góc bố mẹ"></button></div>
+</header>
+<nav id="nav" aria-label="Các màn chơi" hidden>
+  <button type="button" data-m="feed" data-p="flower" data-vi="Vườn hoa" data-en="Garden"><span></span></button>
+  <button type="button" data-m="nest" data-p="honey" data-vi="Trong tổ" data-en="Hive"><span></span></button>
+  <button type="button" data-m="model" data-p="bee" data-vi="Soi ong" data-en="Bee"><span></span></button>
+  <button type="button" data-m="letters" data-vi="Chữ cái" data-en="Letters"><em class="glyph leaf">a</em><span></span></button>
+  <button type="button" data-m="blend" data-vi="Nối vần" data-en="Blend"><em class="glyph duo"><i>b</i><i>a</i></em><span></span></button>
+  <button type="button" data-m="tone" data-vi="Thanh" data-en="Tones"><em class="glyph tone">ã</em><span></span></button>
+  <button type="button" data-m="story" data-p="teacher" data-vi="Tập đọc" data-en="Read"><span></span></button>
+  <button type="button" data-m="song" data-p="sing" data-vi="Hát" data-en="Sing"><span></span></button>
+</nav>
+<main id="screen"></main>
+<div id="follow" hidden><button type="button" id="unfollow" class="pill"><span>Về vườn</span></button></div>
+<div id="hint" hidden aria-hidden="true"></div>
+<div id="tools" hidden><button type="button" id="enemy" class="round" aria-label="Kẻ lạ tới gần tổ"></button><button type="button" id="scent" class="round on" aria-pressed="true" aria-label="Hiện đường bay của ong"></button><button type="button" id="tidy" class="round" aria-label="Dọn hết hoa và món ăn"></button></div>
+<section id="tray" aria-label="Khay hoa và món ăn" hidden>
+  <div id="sizes" role="group" aria-label="Cỡ miếng"><button type="button" aria-label="Miếng nhỏ" aria-pressed="false"><i></i></button><button type="button" class="on" aria-label="Miếng vừa" aria-pressed="true"><i></i></button><button type="button" aria-label="Miếng to" aria-pressed="false"><i></i></button></div>
+  <div id="foods"></div>
+</section>
+<div id="castes" hidden></div>
+<div id="ghost" hidden></div>
+<div id="start"><h1>Thế giới loài ong</h1><button type="button" id="play" disabled aria-label="Vào chơi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button><p id="load" role="status">Đang tải giọng đọc</p></div>
+<dialog id="parents" aria-labelledby="pt"><div class="inner">
+  <button type="button" id="close" class="round" aria-label="Đóng"></button><h2 id="pt">Góc bố mẹ</h2>
+  <div id="report"></div><p id="colony"></p>
+  <h3>Hình ảnh</h3>
+  <div class="seg" id="gfx" role="group" aria-label="Mức hình ảnh"><button type="button" data-g="auto">Tự động</button><button type="button" data-g="best">Đẹp nhất</button><button type="button" data-g="fast">Nhẹ nhất</button></div>
+  <p id="gfxnote"></p>
+  <h3>Chơi cùng con thế nào</h3>
+  <ul><li>Trước khi trồng hoa hoặc đặt món mới, hỏi con: “Con đoán ong có thích không?” Rồi cùng xem. Đợi ong ghé đủ, hoa sẽ thành quả.</li><li>Ở màn nối vần, để con chạm từng chú ong và đọc theo. Khi chạm đủ, ong tự bay lại ghép thành tiếng.</li><li>Con có tai nhạc tốt thì bắt đầu từ màn Thanh: nghe tiếng đi lên, đi xuống rồi đoán.</li><li>Mỗi chữ, mỗi tiếng học xong đổi thành một ô mật hoặc một ô phấn hoa trong tổ. Đủ thức ăn thì ong chúa đẻ thêm trứng.</li><li>Muốn xem ong giữ nhà: ở màn Vườn hoa, chạm nút hình ong bắp cày rồi thả một kẻ lạ. Hỏi con: “Bạn nào gác cửa? Cả đàn làm gì để đuổi nó đi?”</li><li>Mỗi lần chừng 10 đến 15 phút là đủ.</li></ul>
+  <h3>Điều gì là thật</h3>
+  <p>Ong trong app dựng theo ong mật châu Á (Apis cerana), loài ong được nuôi nhiều ở Việt Nam, có ong thợ, ong đực và ong chúa. Việc hút mật, đựng phấn ở chân sau, mớm mật cho nhau, quạt gió, nuôi em bé trong ô sáp và lắc mình nhảy múa để chỉ đường là có thật. Trong app, hướng ong nhảy cũng đúng theo hướng của bông hoa so với mặt trời. Thời gian đã rút ngắn: từ trứng tới ong lớn thật mất khoảng ba tuần, ở đây chỉ vài phút. Đường bay được vẽ thành chấm cho dễ thấy.</p>
+  <p>Cách đàn chống ong bắp cày cũng là thật: ong mật châu Á vây kín con ong bắp cày rồi rung mình, bên trong nóng tới khoảng 46 độ, ong bắp cày không chịu nổi. Trong app không con vật nào chết: ong bắp cày chỉ bị đuổi đi, bạn ong bị nhện bắt luôn được cứu. Ngoài đời thì có con chết, bố mẹ có thể kể thêm khi con hỏi. Kích thước các con vật và bông hoa đã chỉnh lại cho dễ nhìn.</p>
+  <p>Nhắc con: ong thật có thể đốt. Thấy tổ ong ngoài đời thì đứng xa và gọi người lớn, không chọc, không ném.</p>
+  <button type="button" id="reset" class="plain">Nuôi đàn ong mới</button>
+</div></dialog>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
