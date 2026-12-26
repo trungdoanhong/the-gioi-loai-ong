@@ -55,8 +55,8 @@ const FILES = /*FILES*/{
  "audio/song_bees_vi.mp3": "2bd2d910ff",
  "audio/song_blend_vi.mp3": "99ca749a27",
  "audio/voice-en.mp3": "889316f680",
- "audio/voice-index.json": "2bae7ef04d",
- "audio/voice-vi.mp3": "d2df10c2f4"
+ "audio/voice-index.json": "f3eeb60175",
+ "audio/voice-vi.mp3": "9ba82da70b"
 }/*END*/;
 const CACHE = 'the-gioi-loai-ong', ROOT = new URL('./', self.location).href, key = f => `${ROOT}${f}?h=${FILES[f]}`;
 
