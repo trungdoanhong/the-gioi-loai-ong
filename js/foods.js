@@ -7,7 +7,7 @@ const mats = {};
 const mat = k => mats[k] ||= ({
   matte: () => PM({ roughness: .75 }), wet: () => PM({ roughness: .42, clearcoat: .15, clearcoatRoughness: .4 }), gloss: () => PM({ roughness: .3, clearcoat: .8, clearcoatRoughness: .12 }),
   sugar: () => PM({ roughness: .3, clearcoat: .4, clearcoatRoughness: .3 }), grape: () => PM({ roughness: .5, clearcoat: .45, clearcoatRoughness: .35, sheen: .5, sheenColor: 0x9c93c9, sheenRoughness: .5 }),
-  round: () => PM({ map: tex('round'), bumpMap: tex('round'), bumpScale: 1.6, roughness: .34, clearcoat: .45, clearcoatRoughness: .28 }),
+  round: () => PM({ map: tex('round').map, bumpMap: tex('round').map, bumpScale: 1.6, roughness: .34, clearcoat: .45, clearcoatRoughness: .28 }),
   bark: () => tri(PM({ roughness: .9 }), tex('swatch', 6), .8, .10), plant: () => PM({ roughness: .58, side: THREE.DoubleSide, envMapIntensity: .6 }), plastic: () => PM({ roughness: .16, clearcoat: 1, clearcoatRoughness: .05, side: THREE.DoubleSide })
 })[k]();
 const drop = (hex, op) => new THREE.MeshPhysicalMaterial({ color: hex, roughness: .04, transparent: true, opacity: op, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.6 });

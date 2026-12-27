@@ -1,11 +1,11 @@
 import * as THREE from '../lib/three.module.min.js';
-import { pwa } from './pwa.js';
+import { pwa, keep } from './pwa.js';
 import { BeeCrew, newBee, CASTE, eggGeo, larvaGeo, pupaGeo } from './bee.js';
 import { buildWorld, studioEnv, gardenBackdrop, ROOMS, WALL, placeAt } from './world.js';
 import { WORDS } from './rimes.js';
 import { Colony } from './sim.js';
 import { makeFood, isPlant, PHYS, freeFood } from './foods.js';
-import { ready, tex, tri, setDetail } from './tex.js';
+import { have, fetchTex, settled, setSharp, tex, tri, setDetail } from './tex.js';
 import { FOODS, FOOD_GROUPS, INFO, LETTERS_VI, LETTERS_EN, BLEND_EN, STORIES } from './data.js';
 import { SPECIES, speciesOf, makeSpecies } from './species.js';
 import { FOES, foeOf, makeFoe, showcase } from './foes.js';
@@ -15,7 +15,7 @@ import { makeLearn, $, el, ico, pic } from './learn.js';
 import * as store from './store.js';
 
 const step = p => $('#load').style.setProperty('--p', p + '%'); step(25);
-await ready; step(50); await new Promise(ok => setTimeout(ok));
+const sky = have('garden');
 const saved = store.load();
 const state = { lang: saved.lang || 'both', sound: saved.sound !== false, seen: saved.seen || {}, seeds: saved.seeds || 0, colony: saved.colony || {}, savedAt: saved.savedAt || 0 };
 A.sound.on = state.sound;
@@ -30,7 +30,10 @@ const QUAL = [
   { mp: 1.15, dpr: 1.25, shadow: 1024, every: 2, aniso: 1, bump: false },
   { mp: .75, dpr: 1, shadow: 0, every: 2, aniso: 1, bump: false }];
 const GKEY = 'the-gioi-loai-ong.gfx', gfx = (() => { try { return JSON.parse(localStorage.getItem(GKEY)) || {}; } catch { return {}; } })();
-let q = gfx.m === 'best' ? 0 : gfx.m === 'fast' ? 4 : gfx.q ?? (matchMedia('(pointer: coarse)').matches ? 2 : 1), shadowDue = true;
+const touch = matchMedia('(pointer: coarse)').matches; let q = gfx.m === 'best' ? 0 : gfx.m === 'fast' ? 4 : gfx.q ?? (touch ? 2 : 1), shadowDue = true;
+setSharp(touch && gfx.m !== 'best' ? 512 : 1024); fetchTex(['top', 'wood', 'swatch']); // xin ảnh ngay; chi tiết của ảnh được tính ở luồng phụ trong lúc luồng chính dựng cảnh
+const voices = A.loadVoices((state.lang === 'both' ? ['vi', 'en'] : [state.lang]).flatMap(l => [`${l}_say_welcome`, `${l}_say_feed`])); voices.catch(() => 0);
+await sky; step(50); await new Promise(ok => setTimeout(ok));
 // Bóng mềm có sẵn của three đọc bản đồ bóng 16 lần cho mỗi điểm. Bản này đọc 4 lần rồi pha theo vị trí: mép bóng vẫn mềm mà nhẹ hơn nhiều.
 THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fragment.replace(/#elif defined\( SHADOWMAP_TYPE_PCF_SOFT \)[\s\S]*?#elif defined\( SHADOWMAP_TYPE_VSM \)/, `#elif defined( SHADOWMAP_TYPE_PCF_SOFT )
 			vec2 st = shadowCoord.xy * shadowMapSize - 0.5, sf = fract( st ), se = 1.0 / shadowMapSize, uv = ( floor( st ) + 0.5 ) * se;
@@ -47,7 +50,7 @@ renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadow
   let name = ''; try { const g = renderer.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); name = String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)); } catch { /* không đọc được tên card */ }
   if (gfx.q === undefined && !gfx.m && /swiftshader|llvmpipe|software|basic render|warp/i.test(name)) q = 4;
 }
-setDetail(QUAL[q].aniso, QUAL[q].bump);
+setDetail(QUAL[q].aniso, QUAL[q].bump, renderer);
 const env = studioEnv(renderer);
 const world = new THREE.Scene(); world.background = gardenBackdrop(); world.environment = env; world.environmentIntensity = .55; world.backgroundIntensity = 1;
 const W = buildWorld(world);
@@ -78,7 +81,7 @@ const info = Object.fromEntries([...INFO, ...[...SPECIES, ...FOES].map(s => [s.i
 const px = () => { const Q = QUAL[q]; return Math.max(.5, Math.min(devicePixelRatio || 1, Q.dpr, Math.sqrt(Q.mp * 1e6 / Math.max(1, W0 * H0)))); };
 function lights() { const n = QUAL[q].shadow; for (const l of [W.sun, ll, stage.sun]) { const s = l === stage.sun ? Math.min(1024, n) : n; l.castShadow = n > 0; if (n && l.shadow.mapSize.x !== s) { l.shadow.mapSize.set(s, s); l.shadow.map?.dispose(); l.shadow.map = null; } } shadowDue = true; }
 function setQ(n, keep) {
-  q = Math.max(0, Math.min(4, n)); lights(); setDetail(QUAL[q].aniso, QUAL[q].bump); renderer.setPixelRatio(px()); renderer.setSize(W0, H0, false);
+  q = Math.max(0, Math.min(4, n)); lights(); setDetail(QUAL[q].aniso, QUAL[q].bump, renderer); renderer.setPixelRatio(px()); renderer.setSize(W0, H0, false);
   if (keep) { if ((gfx.m || 'auto') === 'auto') gfx.q = q; try { localStorage.setItem(GKEY, JSON.stringify(gfx)); } catch { /* máy chặn lưu */ } }
 }
 // Người gác tốc độ. Đo khoảng cách giữa các khung hình theo từng đợt chừng hai giây:
@@ -298,7 +301,7 @@ for (const b of $('#lang').children) b.onclick = () => { A.unlock(); A.sfx.tap()
 function soundBtn() { $('#sound').innerHTML = ico(state.sound ? 'ear' : 'mute'); $('#sound').setAttribute('aria-label', state.sound ? 'Tắt tiếng' : 'Bật tiếng'); }
 $('#sound').onclick = () => { state.sound = !state.sound; A.setSound(state.sound); soundBtn(); persist(); };
 for (const b of $('#nav').children) { const p = b.dataset.p; if (p) b.prepend(pic(p)); b.onclick = () => { A.unlock(); A.sfx.tap(); go(b.dataset.m); }; }
-const keep = pwa($('#report')); const dlg = $('#parents'); $('#adult').onclick = () => { report(); gfxUI(); dlg.showModal(); };
+pwa($('#report'), () => !started && !dlg.open, () => { $('#play').disabled = true; $('#load').hidden = false; $('#load').textContent = 'Đang mở bản mới'; }); const dlg = $('#parents'); $('#adult').onclick = () => { report(); gfxUI(); dlg.showModal(); };
 function gfxUI() { const m = gfx.m || 'auto'; for (const b of $('#gfx').children) { const on = b.dataset.g === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } $('#gfxnote').textContent = m === 'auto' ? `App tự chọn mức hình theo sức máy, hiện ở mức ${5 - q} trên 4. Nếu vẫn thấy giật, hãy chọn Nhẹ nhất.` : m === 'best' ? 'Hình nét nhất, hợp với máy mạnh. Nếu thấy giật, hãy chọn Tự động.' : 'Hình mờ hơn và không có bóng đổ, đổi lại chạy mượt trên máy yếu.'; }
 for (const b of $('#gfx').children) b.onclick = () => { A.sfx.tap(); gfx.m = b.dataset.g; Object.assign(gov, { n: 0, sum: 0, slow: 0, skip: 60, ref: null, off: false, good: 0, probe: -1 }); setQ(gfx.m === 'best' ? 0 : gfx.m === 'fast' ? 4 : Math.max(1, gfx.q ?? 1), true); gfxUI(); }; $('#close').onclick = () => dlg.close(); dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
 function report() {
@@ -335,13 +338,16 @@ new MutationObserver(() => { if (['letters', 'blend', 'tone', 'story', 'song'].i
 
 // ---------- Mở app ----------
 if (location.hash !== '#test') renderer.setAnimationLoop(null);
-step(75); lights(); await Promise.all([compile(world, cam), ready2]); step(90); if (!thumbs.sunflower) await shots([...foodShots(), ...foeShots()]); lang(state.lang); tray(); soundBtn(); castes(); $('#seedn').textContent = state.seeds; $('#count').textContent = colony.ants.length;
+step(75); lights(); await Promise.all([compile(world, cam), ready2, settled()]); step(90); if (!thumbs.sunflower) await shots([...foodShots(), ...foeShots()]); lang(state.lang); tray(); soundBtn(); castes(); $('#seedn').textContent = state.seeds; $('#count').textContent = colony.ants.length;
 for (const [k, i] of [['#tidy', 'broom'], ['#scent', 'scent'], ['#enemy', 'hornet'], ['#adult', 'people'], ['#close', 'x']]) $(k).innerHTML = ico(i); $('#unfollow').prepend(el('i', '', ico('back')));
 $('#nav').hidden = $('#tray').hidden = $('#tools').hidden = true; mode = 'feed'; rig.gyaw = .3; resize(); rig.box = { x: 0, y: 0, w: W0, h: H0 }; Object.assign(rig, { x: 0, y: 11, z: -6, d: 100, yaw: -.35, pitch: .3 }); 
 for (let i = 0; i < 260; i++) colony.step(.05); addEventListener('resize', resize);
 shadowDue = true; tick(0);
 requestAnimationFrame(frame); if (location.hash !== '#khay') setTimeout(warm, 1500);
 const btn = $('#play'), open = () => { if (started) return; A.unlock(); started = true; document.body.classList.add('in'); $('#start').remove(); $('#nav').hidden = false; app.told.feed = 1; go('feed'); const w = app.langs(); A.say(w.flatMap(l => [`${l}_say_welcome`, 150]).concat(w.flatMap(l => [`${l}_say_feed`, 150]))); hint = 14; };
-A.loadVoices(app.langs().flatMap(l => [`${l}_say_welcome`, `${l}_say_feed`])).then(() => { $('#load').hidden = true; }, () => { $('#load').textContent = 'Chưa tải được giọng đọc. App vẫn chạy, nhưng không có tiếng cô giáo. Tải lại trang để thử lần nữa.'; }).then(() => { btn.disabled = false; btn.onclick = open; for (const k of [1, 2]) new Image().src = `img/words-${k}.webp`; keep(); }); // hai tờ tranh của các nút màn chơi
+// Khu vườn vẽ xong là vào chơi được, không chờ giọng đọc: câu nào chưa về thì chờ riêng câu đó.
+btn.disabled = false; btn.onclick = open; $('#load').hidden = true; try { sessionStorage.removeItem('again'); } catch { /* máy chặn lưu */ }
+voices.catch(() => { const l = $('#load'); if (l) { l.hidden = false; l.textContent = 'Chưa tải được giọng đọc. Bé vào chơi trước được, app sẽ tự thử lại khi cần đọc.'; } });
+for (const k of [1, 2]) new Image().src = `img/words-${k}.webp`; keep(); // hai tờ tranh của các nút màn chơi
 store.connect(state.savedAt, v => { Object.assign(state, { seen: v.seen || {}, seeds: v.seeds || 0 }); $('#seedn').textContent = state.seeds; if (!started && v.colony?.ants) { while (colony.ants.length < Math.min(60, v.colony.ants)) colony.spawn('worker'); if (v.colony.honey) colony.honey = v.colony.honey; if (v.colony.pollens?.length) colony.pollens = v.colony.pollens.slice(); colony.drawStores(); colony.born = v.colony.born || 0; $('#count').textContent = colony.ants.length; } });
 window.__app = { sheet, colony, go, tick, rig, learn, stage, state, A, tapAt, choose, set follow(a) { follow = a; $('#follow').hidden = false; }, setKind, hold: () => hold, cam, gl: renderer, world, lab, gov, setQ, watch, gfx, q: () => q };

@@ -9,7 +9,7 @@ Vườn ong 3D cho bé khoảng 5 tuổi. Bé trồng hoa xem ong hút mật, nh
 - **Android:** mở link bằng Chrome, chạm nút ba chấm, chọn “Thêm vào màn hình chính”, rồi chọn Cài đặt.
 - **iPhone, iPad:** mở link bằng Safari, chạm nút Chia sẻ, chọn “Thêm vào MH chính”, rồi chạm Thêm.
 
-Lần đầu mở cần có mạng để tải khoảng 20 MB. Bé vào chơi được ngay khi tải xong phần đầu (khoảng 2 MB), phần còn lại tải dần phía sau. Sau đó app chạy được cả khi không có mạng.
+Lần đầu mở cần có mạng để tải khoảng 20 MB. Bé vào chơi được ngay khi tải xong phần đầu (khoảng 2 MB). Phần 3D được giữ lại trong máy trước, tranh và giọng đọc tải dần phía sau; thoát giữa chừng thì lần sau tải nốt. Tải đủ thì app chạy được cả khi không có mạng. Khi có bản mới, app tự lấy về ở lần mở có mạng tiếp theo.
 
 ## Chạy thử trên máy tính
 
