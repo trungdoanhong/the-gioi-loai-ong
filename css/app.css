@@ -133,3 +133,16 @@ dialog{border:0;padding:0;border-radius:26px;max-width:min(680px,94vw);max-heigh
 .pin.dot.lead{padding:0;gap:0;min-height:34px;margin:0}.pin.dot.lead span{position:relative;z-index:1;transform:none}.pin.dot.lead i{position:absolute;left:calc(50% + var(--px));top:calc(50% + var(--py));width:13px;height:13px;margin:-6.5px;z-index:1}.pin.dot.lead::before{left:50%;right:auto;top:50%;margin:-1px 0 0;width:var(--len);height:2px;transform-origin:0 50%;transform:rotate(var(--ang))}.pin.dot.lead::after{display:none}
 @media (max-height:560px) and (orientation:landscape){#screen>.wordcard{position:absolute;right:4px;bottom:64px}}
 .pin.queen{display:flex;align-items:center;gap:6px;background:#7a4208;color:#fff;box-shadow:0 3px 0 #4d2904;z-index:2}.pin.queen i{display:flex}
+
+/* điện thoại nằm ngang: kệ truyện, kệ bài hát một hàng vừa màn hình; màn chữ, màn vần gọn lại để không che chữ */
+@media (max-height:560px) and (orientation:landscape){
+  #screen .shelf{flex-wrap:nowrap;width:100%;max-width:760px;gap:9px}#screen .book{flex:1 1 0;width:auto;max-width:180px;font-size:clamp(14px,2.2vw,18px);padding:6px 7px 9px;border-radius:20px}#screen .book .pic{width:min(74%,80px)}#screen .book .e{font-size:clamp(12px,1.8vw,15px)}#screen .book.small .pic{width:min(70%,64px)}
+  #screen .seg button{min-height:36px}#screen .strip button{height:36px;font-size:21px}#screen .strip.wide button{font-size:18px}#screen .steps .round:not(.big){width:42px;height:42px}#screen .steps .pill{min-height:44px}
+  #screen .wordcard .pic{width:54px}#screen .wordcard{font-size:30px;border-radius:20px}#tiles .tile.big{font-size:58px}#tiles .tile:not(.big):not(.note){font-size:40px}
+  #screen:has(>.wordcard):has(>.strip)>.steps{position:absolute;right:0;bottom:50px;gap:8px}#screen:has(>.wordcard):has(>.strip)>.wordcard{position:static}#screen:has(>.wordcard):has(>.strip)>.steps .pill{padding:0 12px 0 8px;font-size:15px;gap:4px}
+  #screen:has(>.strip~.strip)>.head{flex-wrap:nowrap;justify-content:flex-start}#screen:has(>.strip~.strip)>.head .seg{flex:none}#screen:has(>.strip~.strip)>.head .strip{flex:1 1 0}
+  #screen:has(>.strip~.strip)>.steps{position:absolute;right:0;bottom:0}#screen:has(>.strip~.strip)>.strip:last-of-type{max-width:calc(100% - 232px);margin-right:auto}
+  #screen:has(>.rulebox){justify-content:flex-start;overflow-y:auto;scrollbar-width:none;touch-action:pan-y;pointer-events:auto}#screen:has(>.rulebox)>*{flex:none}#screen>.rulebox{margin-top:0;padding:8px 16px 10px;font-size:16px}#screen .chips{margin-top:6px}#screen .chips button{min-height:40px;font-size:21px}#screen .rulelist button{min-height:38px;font-size:16px}
+}
+/* điện thoại dọc thấp: thu lời giới thiệu và hàng nút để còn chỗ nhìn con vật */
+@media (orientation:portrait) and (max-width:480px) and (max-height:720px){#desc{font-size:13px;line-height:1.25;padding:5px 12px 7px}#castes{gap:5px}#castes .caserow{gap:5px}#castes button{min-height:38px;font-size:15px;padding:0 11px}#castes .seg button{min-height:36px}#castes .pics button{min-height:80px}#castes .pics .shot{width:50px;height:50px}}
